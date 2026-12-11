@@ -11,12 +11,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-
 namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
 {
     public partial class frmCompetencias : Form
     {
         private readonly CompetenciaNegocio _negocio = new CompetenciaNegocio();
+        private Panel _pnlPodio;
+        private Label _lblFelicidades;
 
         public frmCompetencias()
         {
@@ -26,8 +27,112 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
         private void frmCompetencias_Load(object sender, EventArgs e)
         {
             AplicarEstiloModerno();
+            CrearComponentesExtra();
+            AjustarLayout();
             CargarGrid();
             CargarComboAlumnos();
+        }
+
+        private void CrearComponentesExtra()
+        {
+            if (_lblFelicidades == null)
+            {
+                _lblFelicidades = new Label
+                {
+                    Text = "¡Felicidades a nuestros nadadores por su esfuerzo y dedicación!",
+                    Font = new Font("Century Gothic", 12, FontStyle.Italic),
+                    ForeColor = Color.FromArgb(92, 194, 238),
+                    BackColor = Color.Transparent,
+                    AutoSize = false,
+                    Size = new Size(700, 30),
+                    Location = new Point(360, 415)
+                };
+                this.Controls.Add(_lblFelicidades);
+            }
+
+            if (_pnlPodio == null)
+            {
+                _pnlPodio = new Panel
+                {
+                    Location = new Point(360, 455),
+                    Size = new Size(700, 120),
+                    BackColor = Color.FromArgb(15, 37, 66)
+                };
+                this.Controls.Add(_pnlPodio);
+            }
+        }
+
+        private void AjustarLayout()
+        {
+            int leftMargin = 28;
+            int labelWidth = 175;
+            int inputX = leftMargin + labelWidth + 14;
+            int inputWidth = 215;
+            int startY = 28;
+            int rowStep = 50;
+
+            Control[] campos =
+            {
+                txtNombreComp,
+                dtpFechaComp,
+                txtLugar,
+                cmbCategoriaComp,
+                cmbAlumno_c,
+                cmbEstilo,
+                dtpTiempo,
+                nudPosicion
+            };
+
+            var labelsDisponibles = this.Controls
+                .OfType<Label>()
+                .Where(l => l != _lblFelicidades)
+                .OrderBy(l => l.Top)
+                .ToList();
+
+            for (int i = 0; i < campos.Length; i++)
+            {
+                int y = startY + (i * rowStep);
+                Control campo = campos[i];
+                if (campo == null) continue;
+
+                Label lblCorrespondiente = i < labelsDisponibles.Count ? labelsDisponibles[i] : null;
+                if (lblCorrespondiente != null)
+                {
+                    lblCorrespondiente.AutoSize = false;
+                    lblCorrespondiente.Location = new Point(leftMargin, y);
+                    lblCorrespondiente.Size = new Size(labelWidth, 32);
+                    lblCorrespondiente.TextAlign = ContentAlignment.MiddleLeft;
+                }
+
+                Control target = campo.Parent is Panel p && p.Parent == this ? p : campo;
+                target.Location = new Point(inputX, y);
+                target.Width = inputWidth;
+                if (target.Height < 32) target.Height = 32;
+            }
+
+            if (btnGuardar != null)
+            {
+                btnGuardar.Location = new Point(inputX, startY + (campos.Length * rowStep) + 4);
+                btnGuardar.Size = new Size(inputWidth, 36);
+            }
+
+            int rightX = inputX + inputWidth + 36;
+            int rightWidth = Math.Max(520, this.ClientSize.Width - rightX - 28);
+
+            dgvResultados.Location = new Point(rightX, 28);
+            dgvResultados.Size = new Size(rightWidth, 360);
+
+            if (_lblFelicidades != null)
+            {
+                _lblFelicidades.Location = new Point(rightX, dgvResultados.Bottom + 14);
+                _lblFelicidades.Size = new Size(rightWidth, 30);
+            }
+
+            if (_pnlPodio != null)
+            {
+                _pnlPodio.Location = new Point(rightX, (_lblFelicidades?.Bottom ?? dgvResultados.Bottom + 44) + 8);
+                _pnlPodio.Size = new Size(rightWidth, 120);
+            }
         }
 
         private void AplicarEstiloModerno()
@@ -36,53 +141,48 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
 
             foreach (Control c in this.Controls)
             {
+                if (c == dgvResultados || c == _pnlPodio || c == _lblFelicidades)
+                    continue;
+
                 if (c is Label)
                 {
                     c.BackColor = Color.Transparent;
                     c.ForeColor = Color.FromArgb(201, 163, 94);
-                    c.Font = new Font("Century Gothic", 11, FontStyle.Bold);
+                    c.Font = new Font("Century Gothic", 10.5f, FontStyle.Bold);
                 }
                 else if (c is TextBox txt)
                 {
-                    txt.BackColor = Color.FromArgb(15, 37, 66);
-                    txt.ForeColor = Color.White;
-                    txt.Font = new Font("Century Gothic", 11, FontStyle.Regular);
-                    txt.BorderStyle = BorderStyle.None;
+                    HacerContenedorModerno(txt);
                 }
                 else if (c is ComboBox cmb)
                 {
-                    cmb.BackColor = Color.FromArgb(15, 37, 66);
-                    cmb.ForeColor = Color.White;
-                    cmb.Font = new Font("Century Gothic", 11, FontStyle.Regular);
-                    cmb.FlatStyle = FlatStyle.Flat;
+                    HacerContenedorModerno(cmb);
+                }
+                else if (c is NumericUpDown nud)
+                {
+                    HacerContenedorModerno(nud);
                 }
                 else if (c is DateTimePicker dtp)
                 {
                     dtp.CalendarMonthBackground = Color.FromArgb(15, 37, 66);
                     dtp.CalendarForeColor = Color.White;
-                    dtp.Font = new Font("Century Gothic", 11, FontStyle.Regular);
-                }
-                else if (c is NumericUpDown nud)
-                {
-                    nud.BackColor = Color.FromArgb(15, 37, 66);
-                    nud.ForeColor = Color.White;
-                    nud.Font = new Font("Century Gothic", 11, FontStyle.Regular);
-                    nud.BorderStyle = BorderStyle.None;
+                    dtp.Font = new Font("Century Gothic", 10f, FontStyle.Regular);
                 }
                 else if (c is Button btn)
                 {
                     btn.FlatStyle = FlatStyle.Flat;
                     btn.FlatAppearance.BorderSize = 0;
-                    btn.Font = new Font("Century Gothic", 11, FontStyle.Bold);
+                    btn.Font = new Font("Century Gothic", 10.5f, FontStyle.Bold);
                     btn.Cursor = Cursors.Hand;
                     btn.BackColor = Color.FromArgb(201, 163, 94);
                     btn.ForeColor = Color.FromArgb(7, 20, 43);
+                    btn.Height = 35;
                 }
             }
 
-            dgvResultados.BackgroundColor = Color.FromArgb(7, 20, 43);
+            dgvResultados.BackgroundColor = Color.FromArgb(15, 37, 66);
             dgvResultados.BorderStyle = BorderStyle.None;
-            dgvResultados.GridColor = Color.FromArgb(15, 37, 66);
+            dgvResultados.GridColor = Color.FromArgb(25, 52, 88);
             dgvResultados.RowHeadersVisible = false;
             dgvResultados.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvResultados.AllowUserToAddRows = false;
@@ -93,14 +193,47 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
             dgvResultados.ColumnHeadersHeight = 40;
             dgvResultados.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(15, 37, 66);
             dgvResultados.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(201, 163, 94);
-            dgvResultados.ColumnHeadersDefaultCellStyle.Font = new Font("Century Gothic", 10, FontStyle.Bold);
+            dgvResultados.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(15, 37, 66);
+            dgvResultados.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(201, 163, 94);
+            dgvResultados.ColumnHeadersDefaultCellStyle.Font = new Font("Century Gothic", 10f, FontStyle.Bold);
+            dgvResultados.ColumnHeadersDefaultCellStyle.Padding = new Padding(8, 2, 8, 2);
             dgvResultados.DefaultCellStyle.BackColor = Color.FromArgb(7, 20, 43);
             dgvResultados.DefaultCellStyle.ForeColor = Color.White;
             dgvResultados.DefaultCellStyle.SelectionBackColor = Color.FromArgb(201, 163, 94);
             dgvResultados.DefaultCellStyle.SelectionForeColor = Color.FromArgb(7, 20, 43);
-            dgvResultados.DefaultCellStyle.Font = new Font("Century Gothic", 10, FontStyle.Regular);
-            dgvResultados.DefaultCellStyle.Padding = new Padding(5);
-            dgvResultados.RowTemplate.Height = 35;
+            dgvResultados.DefaultCellStyle.Font = new Font("Century Gothic", 10f, FontStyle.Regular);
+            dgvResultados.DefaultCellStyle.Padding = new Padding(8, 3, 8, 3);
+            dgvResultados.RowTemplate.Height = 34;
+        }
+
+        private void HacerContenedorModerno(Control control)
+        {
+            if (control.Parent is Panel existingPanel && existingPanel.Parent == this)
+                return;
+
+            control.BackColor = Color.FromArgb(15, 37, 66);
+            control.ForeColor = Color.White;
+            control.Font = new Font("Century Gothic", 10f, FontStyle.Regular);
+
+            if (control is TextBox txt) txt.BorderStyle = BorderStyle.None;
+            if (control is ComboBox cmb) cmb.FlatStyle = FlatStyle.Flat;
+            if (control is NumericUpDown nud) nud.BorderStyle = BorderStyle.None;
+
+            int padX = 7;
+            int padY = 5;
+
+            Panel contenedor = new Panel
+            {
+                BackColor = Color.FromArgb(15, 37, 66),
+                Location = new Point(control.Location.X - padX, control.Location.Y - padY),
+                Size = new Size(control.Width + (padX * 2), control.Height + (padY * 2))
+            };
+
+            this.Controls.Add(contenedor);
+            contenedor.Controls.Add(control);
+            control.Location = new Point(padX, padY);
+            control.Width = contenedor.Width - (padX * 2);
+            contenedor.BringToFront();
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -120,15 +253,101 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
         {
             try
             {
-                dgvResultados.DataSource = _negocio.ObtenerResultados();
+                DataTable dtResultados = _negocio.ObtenerResultados();
+                dgvResultados.DataSource = dtResultados;
+
+                foreach (DataGridViewColumn col in dgvResultados.Columns)
+                {
+                    col.HeaderCell.Style.BackColor = Color.FromArgb(15, 37, 66);
+                    col.HeaderCell.Style.ForeColor = Color.FromArgb(201, 163, 94);
+                    col.HeaderCell.Style.SelectionBackColor = Color.FromArgb(15, 37, 66);
+                    col.HeaderCell.Style.SelectionForeColor = Color.FromArgb(201, 163, 94);
+                }
+
                 if (dgvResultados.Columns["id"] != null) dgvResultados.Columns["id"].Visible = false;
                 if (dgvResultados.Columns["id_competencia"] != null) dgvResultados.Columns["id_competencia"].Visible = false;
                 if (dgvResultados.Columns["id_alumno"] != null) dgvResultados.Columns["id_alumno"].Visible = false;
+
+                if (dgvResultados.Columns["Competencia"] != null) dgvResultados.Columns["Competencia"].FillWeight = 135;
+                if (dgvResultados.Columns["Alumno"] != null) dgvResultados.Columns["Alumno"].FillWeight = 115;
+                if (dgvResultados.Columns["estilo"] != null) dgvResultados.Columns["estilo"].FillWeight = 85;
+                if (dgvResultados.Columns["tiempo"] != null) dgvResultados.Columns["tiempo"].FillWeight = 85;
+                if (dgvResultados.Columns["posicion"] != null) dgvResultados.Columns["posicion"].FillWeight = 75;
+
+                ActualizarPodio(dtResultados);
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Error al cargar resultados: " + ex.Message);
             }
+        }
+
+        //NUEVO: PODIO INTEGRADO EN EL FORMULARIO
+        private void ActualizarPodio(DataTable dt)
+        {
+            _pnlPodio.Controls.Clear();
+
+            if (dt == null || dt.Rows.Count == 0)
+            {
+                if (_lblFelicidades != null)
+                    _lblFelicidades.Text = "¡Felicidades a nuestros nadadores por su esfuerzo y dedicación!";
+                return;
+            }
+
+            var mejores = dt.AsEnumerable()
+                            .Where(row => row["tiempo"] != DBNull.Value)
+                            .OrderBy(row => row["tiempo"] is TimeSpan ts
+                                ? ts
+                                : TimeSpan.Parse(row["tiempo"].ToString()))
+                            .GroupBy(row => row["Alumno"]?.ToString()?.Trim())
+                            .Select(g => g.First())
+                            .Take(3)
+                            .ToList();
+
+            if (_lblFelicidades != null && mejores.Count > 0)
+            {
+                string ganador = mejores[0]["Alumno"].ToString();
+                string mejorTiempo = mejores[0]["tiempo"].ToString();
+                _lblFelicidades.Text = $"¡Felicidades a {ganador} por liderar el podio con {mejorTiempo}!";
+            }
+
+            string[] posiciones = { "1er Lugar", "2do Lugar", "3er Lugar" };
+            Color[] colores =
+            {
+        Color.FromArgb(201, 163, 94),
+        Color.FromArgb(192, 192, 192),
+        Color.FromArgb(205, 127, 50)
+    };
+
+            for (int i = 0; i < mejores.Count; i++)
+            {
+                var fila = mejores[i];
+
+                Label lblPuesto = new Label
+                {
+                    Text = posiciones[i],
+                    Font = new Font("Century Gothic", 10, FontStyle.Bold),
+                    ForeColor = colores[i],
+                    BackColor = Color.Transparent,
+                    Location = new Point(20, 15 + (i * 35)),
+                    AutoSize = true
+                };
+
+                Label lblInfo = new Label
+                {
+                    Text = $"{fila["Alumno"]} - {fila["tiempo"]}",
+                    Font = new Font("Century Gothic", 10, FontStyle.Regular),
+                    ForeColor = Color.White,
+                    BackColor = Color.Transparent,
+                    Location = new Point(130, 15 + (i * 35)),
+                    AutoSize = true
+                };
+
+                _pnlPodio.Controls.Add(lblPuesto);
+                _pnlPodio.Controls.Add(lblInfo);
+            }
+
+            _pnlPodio.Refresh();
         }
 
         private void CargarComboAlumnos()
@@ -210,7 +429,6 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
 
         private void txtNombreComp_TextChanged(object sender, EventArgs e)
         {
-
         }
     }
 }
