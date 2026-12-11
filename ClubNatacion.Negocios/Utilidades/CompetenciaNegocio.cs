@@ -37,5 +37,30 @@ namespace ClubNatacion.Negocios.Utilidades
 
             return false;
         }
+        public bool EnviarFelicitacionPodio(
+            string nombreAlumno,
+            string correoAlumno,
+            string puestoPodio,
+            string nombreCompetencia,
+            string estilo,
+            TimeSpan tiempo)
+        {
+            if (string.IsNullOrWhiteSpace(correoAlumno))
+                return false;
+
+            try
+            {
+                return _email.NotificarCompetencia(
+                    nombreAlumno,
+                    $"{nombreCompetencia} - {puestoPodio} (Estilo: {estilo}, Tiempo: {tiempo})",
+                    DateTime.Now.ToShortDateString(),
+                    correoAlumno
+                );
+            }
+            catch
+            {
+                return false;
+            }
+        }
     }
 }

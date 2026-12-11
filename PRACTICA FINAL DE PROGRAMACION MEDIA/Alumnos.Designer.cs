@@ -243,13 +243,13 @@
             dgvAlumnos.BorderStyle = BorderStyle.None;
             dgvAlumnos.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
             dgvAlumnos.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvAlumnos.Location = new Point(768, 11);
+            dgvAlumnos.Location = new Point(700, 12);
             dgvAlumnos.Name = "dgvAlumnos";
             dgvAlumnos.ReadOnly = true;
             dgvAlumnos.RowHeadersVisible = false;
             dgvAlumnos.RowHeadersWidth = 51;
             dgvAlumnos.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvAlumnos.Size = new Size(1039, 733);
+            dgvAlumnos.Size = new Size(1122, 733);
             dgvAlumnos.TabIndex = 16;
             // 
             // lblCorreo

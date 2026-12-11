@@ -6,11 +6,13 @@ using System.Threading.Tasks;
 
 namespace ClubNatacion.Entidades.Modelos
 {
-    public class Usuario
-    {
-        public int Id { get; set; }
-        public string Username { get; set; }
-        public string Password { get; set; }
-        public string Rol { get; set; }
-    }
+    
+        public record Usuario
+        {
+            public int Id { get; set; }
+            public string Username { get; set; }
+            public string Password { get; set; }
+            public string Rol { get; set; }
+        }
+    
 }

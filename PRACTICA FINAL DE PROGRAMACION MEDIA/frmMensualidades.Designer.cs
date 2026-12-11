@@ -38,6 +38,8 @@
             nudMonto = new NumericUpDown();
             cmbMes = new ComboBox();
             cmbAlumnos_m = new ComboBox();
+            btnReporte = new Button();
+            rtbReportes = new RichTextBox();
             ((System.ComponentModel.ISupportInitialize)dgvMensualidades).BeginInit();
             ((System.ComponentModel.ISupportInitialize)nudAnio).BeginInit();
             ((System.ComponentModel.ISupportInitialize)nudMonto).BeginInit();
@@ -97,11 +99,12 @@
             // dgvMensualidades
             // 
             dgvMensualidades.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvMensualidades.Location = new Point(324, 27);
+            dgvMensualidades.Location = new Point(332, 12);
             dgvMensualidades.Name = "dgvMensualidades";
             dgvMensualidades.RowHeadersWidth = 51;
             dgvMensualidades.Size = new Size(629, 528);
             dgvMensualidades.TabIndex = 5;
+            dgvMensualidades.CellContentClick += dgvMensualidades_CellContentClick;
             // 
             // nudAnio
             // 
@@ -145,11 +148,33 @@
             cmbAlumnos_m.Size = new Size(151, 33);
             cmbAlumnos_m.TabIndex = 9;
             // 
+            // btnReporte
+            // 
+            btnReporte.Font = new Font("Segoe UI Semibold", 10.8F, FontStyle.Bold | FontStyle.Italic);
+            btnReporte.Location = new Point(21, 322);
+            btnReporte.Name = "btnReporte";
+            btnReporte.Size = new Size(166, 38);
+            btnReporte.TabIndex = 10;
+            btnReporte.Text = "Generar reporte";
+            btnReporte.UseVisualStyleBackColor = true;
+            btnReporte.Click += btnReporte_Click;
+            // 
+            // rtbReportes
+            // 
+            rtbReportes.BackColor = Color.FromArgb(15, 37, 66);
+            rtbReportes.Location = new Point(1006, 12);
+            rtbReportes.Name = "rtbReportes";
+            rtbReportes.Size = new Size(564, 528);
+            rtbReportes.TabIndex = 11;
+            rtbReportes.Text = "";
+            // 
             // frmMensualidades
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1231, 620);
+            ClientSize = new Size(1582, 620);
+            Controls.Add(rtbReportes);
+            Controls.Add(btnReporte);
             Controls.Add(cmbAlumnos_m);
             Controls.Add(cmbMes);
             Controls.Add(nudMonto);
@@ -182,5 +207,7 @@
         private NumericUpDown nudMonto;
         private ComboBox cmbMes;
         private ComboBox cmbAlumnos_m;
+        private Button btnReporte;
+        private RichTextBox rtbReportes;
     }
 }

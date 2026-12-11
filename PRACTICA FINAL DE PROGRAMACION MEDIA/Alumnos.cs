@@ -1,4 +1,5 @@
-﻿using ClubNatacion.Entidades.Utilidades;
+﻿using ClubNatacion.Entidades.Modelos;
+using ClubNatacion.Entidades.Utilidades;
 using ClubNatacion.Negocios.Utilidades;
 using System;
 using System.Collections.Generic;
@@ -17,13 +18,14 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
 {
     public partial class frmAlumnos : Form
     {
+
         private readonly AlumnoNegocio _negocio = new AlumnoNegocio();
 
         private static readonly Color ColorFondoBase = Color.FromArgb(8, 19, 36);
         private static readonly Color ColorPanelOscuro = Color.FromArgb(14, 30, 54);
         private static readonly Color ColorTarjeta = Color.FromArgb(18, 38, 68);
-        private static readonly Color ColorCampo = Color.FromArgb(12, 26, 48);
-        private static readonly Color ColorBordeSutil = Color.FromArgb(58, 102, 154);
+        private static readonly Color ColorCampo = Color.FromArgb(15, 33, 60);
+        private static readonly Color ColorBordeSutil = Color.FromArgb(46, 82, 126);
         private static readonly Color ColorOro = Color.FromArgb(224, 184, 108);
         private static readonly Color ColorOroBrillo = Color.FromArgb(244, 210, 142);
         private static readonly Color ColorAgua = Color.FromArgb(92, 194, 238);
@@ -33,12 +35,12 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
         private static readonly Color ColorPeligroHover = Color.FromArgb(222, 60, 70);
 
         private readonly Font _fuenteTitulo = new Font("Century Gothic", 17f, FontStyle.Bold);
-        private readonly Font _fuenteLabel = new Font("Century Gothic", 11.5f, FontStyle.Bold);
-        private readonly Font _fuenteInput = new Font("Century Gothic", 11.5f, FontStyle.Bold);
-        private readonly Font _fuenteBoton = new Font("Century Gothic", 11.5f, FontStyle.Bold);
-        private readonly Font _fuenteHeader = new Font("Century Gothic", 11.5f, FontStyle.Bold);
-        private readonly Font _fuenteCelda = new Font("Century Gothic", 11f, FontStyle.Bold);
-        private readonly Font _fuenteReloj = new Font("Century Gothic", 17f, FontStyle.Bold);
+        private readonly Font _fuenteLabel = new Font("Century Gothic", 11f, FontStyle.Bold);
+        private readonly Font _fuenteInput = new Font("Century Gothic", 11f, FontStyle.Regular);
+        private readonly Font _fuenteBoton = new Font("Century Gothic", 11f, FontStyle.Bold);
+        private readonly Font _fuenteHeader = new Font("Century Gothic", 10.5f, FontStyle.Bold);
+        private readonly Font _fuenteCelda = new Font("Century Gothic", 10.5f, FontStyle.Regular);
+        private readonly Font _fuenteReloj = new Font("Century Gothic", 16f, FontStyle.Bold);
         private readonly Font _fuentePie = new Font("Century Gothic", 9.5f, FontStyle.Bold);
         private readonly Font _fuenteKpiValor = new Font("Century Gothic", 15f, FontStyle.Bold);
         private readonly Font _fuenteKpiTitulo = new Font("Century Gothic", 8.5f, FontStyle.Bold);
@@ -59,6 +61,7 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
         private const string TituloApp = "Aurora Club - Natacion";
 
         public frmAlumnos()
+
         {
             InitializeComponent();
             DoubleBuffered = true;
@@ -66,6 +69,8 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
             ConfigurarComponentesExtra();
             ConfigurarTimerReloj();
             ConfigurarEventos();
+
+            
         }
 
         private void ConfigurarFondoPictureBox()
@@ -82,7 +87,7 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
             if (pbFondo.Image != null)
             {
                 _imagenOriginalFondo = (Image)pbFondo.Image.Clone();
-                AplicarOpacidadAFondo(0.26f);
+                AplicarOpacidadAFondo(0.24f);
             }
         }
 
@@ -120,7 +125,7 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
                         atributos);
                 }
 
-                using (SolidBrush velo = new SolidBrush(Color.FromArgb(125, ColorFondoBase)))
+                using (SolidBrush velo = new SolidBrush(Color.FromArgb(130, ColorFondoBase)))
                 {
                     g.FillRectangle(velo, 0, 0, ancho, alto);
                 }
@@ -139,14 +144,14 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
         {
             _pnlPieBarra = new Panel
             {
-                Height = 76,
+                Height = 68,
                 BackColor = ColorPanelOscuro
             };
             Controls.Add(_pnlPieBarra);
 
             _pnlResumenSuperior = new Panel
             {
-                Height = 62,
+                Height = 60,
                 BackColor = ColorTarjeta
             };
 
@@ -176,7 +181,7 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
                 Font = _fuenteKpiTitulo,
                 BackColor = Color.Transparent,
                 AutoSize = true,
-                Location = new Point(145, 9)
+                Location = new Point(140, 9)
             };
             _lblKpiPagos = new Label
             {
@@ -185,7 +190,7 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
                 Font = _fuenteKpiValor,
                 BackColor = Color.Transparent,
                 AutoSize = true,
-                Location = new Point(145, 25)
+                Location = new Point(140, 25)
             };
 
             Label lblTituloSel = new Label
@@ -195,7 +200,7 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
                 Font = _fuenteKpiTitulo,
                 BackColor = Color.Transparent,
                 AutoSize = true,
-                Location = new Point(305, 9)
+                Location = new Point(295, 9)
             };
             _lblKpiSeleccion = new Label
             {
@@ -204,7 +209,7 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
                 Font = _fuenteLabel,
                 BackColor = Color.Transparent,
                 AutoSize = true,
-                Location = new Point(305, 27)
+                Location = new Point(295, 27)
             };
 
             _pnlResumenSuperior.Controls.Add(lblTituloTotal);
@@ -311,29 +316,31 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
 
             if (_lblRelojVivo != null && _lblFechaVivo != null)
             {
-                int margenDerecho = 28;
-                int baseInferior = ClientSize.Height - 14;
+                int margenDerecho = 24;
+                int baseInferior = ClientSize.Height - 10;
                 _lblRelojVivo.Location = new Point(
                     Math.Max(16, ClientSize.Width - _lblRelojVivo.Width - margenDerecho),
                     Math.Max(16, baseInferior - _lblRelojVivo.Height - 14));
 
                 _lblFechaVivo.Location = new Point(
                     Math.Max(16, ClientSize.Width - _lblFechaVivo.Width - margenDerecho),
-                    Math.Max(16, baseInferior - 10));
+                    Math.Max(16, baseInferior - 8));
             }
 
             if (dgvAlumnos != null)
             {
-                int altoPie = _pnlPieBarra != null ? _pnlPieBarra.Height : 76;
-                int margenDerechoTabla = 28;
-                int inicioTablaX = Math.Max(dgvAlumnos.Left, ClientSize.Width / 2 - 40);
-                int anchoTabla = Math.Max(420, ClientSize.Width - inicioTablaX - margenDerechoTabla);
+                int altoPie = _pnlPieBarra != null ? _pnlPieBarra.Height : 68;
+                int margenDerechoTabla = 20;
 
-                int topKpi = 96;
-                int altoKpi = _pnlResumenSuperior != null ? _pnlResumenSuperior.Height : 62;
+                // Tabla ampliada hacia la izquierda dejando espacio limpio para el panel de registro
+                int inicioTablaX = Math.Max(465, (int)(ClientSize.Width * 0.365));
+                int anchoTabla = Math.Max(560, ClientSize.Width - inicioTablaX - margenDerechoTabla);
+
+                int topKpi = 92;
+                int altoKpi = _pnlResumenSuperior != null ? _pnlResumenSuperior.Height : 60;
                 int separacionKpiTabla = 10;
                 int topTabla = topKpi + altoKpi + separacionKpiTabla;
-                int altoTabla = Math.Max(260, ClientSize.Height - altoPie - topTabla - 18);
+                int altoTabla = Math.Max(290, ClientSize.Height - altoPie - topTabla - 14);
 
                 if (_pnlResumenSuperior != null)
                 {
@@ -489,9 +496,9 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
             btn.FlatAppearance.BorderSize = 1;
             btn.Font = _fuenteBoton;
             btn.Cursor = Cursors.Hand;
-            if (btn.Height < 42)
+            if (btn.Height < 40)
             {
-                btn.Height = 42;
+                btn.Height = 40;
             }
 
             bool esEliminar = btn == btnEliminar ||
@@ -539,26 +546,27 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
 
             dgvAlumnos.EnableHeadersVisualStyles = false;
             dgvAlumnos.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-            dgvAlumnos.ColumnHeadersHeight = 48;
+            dgvAlumnos.ColumnHeadersHeight = 44;
             dgvAlumnos.ColumnHeadersDefaultCellStyle.BackColor = ColorPanelOscuro;
             dgvAlumnos.ColumnHeadersDefaultCellStyle.ForeColor = ColorOro;
             dgvAlumnos.ColumnHeadersDefaultCellStyle.Font = _fuenteHeader;
             dgvAlumnos.ColumnHeadersDefaultCellStyle.SelectionBackColor = ColorPanelOscuro;
             dgvAlumnos.ColumnHeadersDefaultCellStyle.SelectionForeColor = ColorOro;
+            dgvAlumnos.ColumnHeadersDefaultCellStyle.Padding = new Padding(5, 2, 5, 2);
 
             dgvAlumnos.DefaultCellStyle.BackColor = ColorCampo;
             dgvAlumnos.DefaultCellStyle.ForeColor = ColorTexto;
             dgvAlumnos.DefaultCellStyle.Font = _fuenteCelda;
             dgvAlumnos.DefaultCellStyle.SelectionBackColor = ColorOro;
             dgvAlumnos.DefaultCellStyle.SelectionForeColor = ColorFondoBase;
-            dgvAlumnos.DefaultCellStyle.Padding = new Padding(8, 6, 8, 6);
+            dgvAlumnos.DefaultCellStyle.Padding = new Padding(5, 5, 5, 5);
 
             dgvAlumnos.AlternatingRowsDefaultCellStyle.BackColor = ColorTarjeta;
             dgvAlumnos.AlternatingRowsDefaultCellStyle.ForeColor = ColorTexto;
             dgvAlumnos.AlternatingRowsDefaultCellStyle.SelectionBackColor = ColorOro;
             dgvAlumnos.AlternatingRowsDefaultCellStyle.SelectionForeColor = ColorFondoBase;
 
-            dgvAlumnos.RowTemplate.Height = 42;
+            dgvAlumnos.RowTemplate.Height = 38;
         }
 
         private void frmAlumnos_Paint(object sender, PaintEventArgs e)
@@ -652,20 +660,54 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
                 return;
             }
 
+            foreach (DataGridViewColumn col in dgvAlumnos.Columns)
+            {
+                col.HeaderCell.Style.BackColor = ColorPanelOscuro;
+                col.HeaderCell.Style.ForeColor = ColorOro;
+                col.HeaderCell.Style.SelectionBackColor = ColorPanelOscuro;
+                col.HeaderCell.Style.SelectionForeColor = ColorOro;
+                col.FillWeight = 100;
+            }
+
             if (dgvAlumnos.Columns["id"] != null)
             {
                 dgvAlumnos.Columns["id"].Visible = false;
             }
 
+            if (dgvAlumnos.Columns["nombre"] != null) dgvAlumnos.Columns["nombre"].FillWeight = 95;
+            if (dgvAlumnos.Columns["apellido"] != null) dgvAlumnos.Columns["apellido"].FillWeight = 105;
+            if (dgvAlumnos.Columns["edad"] != null)
+            {
+                dgvAlumnos.Columns["edad"].HeaderText = "Edad";
+                dgvAlumnos.Columns["edad"].FillWeight = 55;
+                dgvAlumnos.Columns["edad"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                dgvAlumnos.Columns["edad"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            }
+            if (dgvAlumnos.Columns["categoria"] != null)
+            {
+                dgvAlumnos.Columns["categoria"].HeaderText = "Categoría";
+                dgvAlumnos.Columns["categoria"].FillWeight = 95;
+            }
+            if (dgvAlumnos.Columns["telefono"] != null)
+            {
+                dgvAlumnos.Columns["telefono"].HeaderText = "Teléfono";
+                dgvAlumnos.Columns["telefono"].FillWeight = 115;
+            }
+            if (dgvAlumnos.Columns["correo"] != null)
+            {
+                dgvAlumnos.Columns["correo"].HeaderText = "Correo";
+                dgvAlumnos.Columns["correo"].FillWeight = 145;
+            }
             if (dgvAlumnos.Columns["fecha_inscripcion"] != null)
             {
                 dgvAlumnos.Columns["fecha_inscripcion"].HeaderText = "Fecha";
                 dgvAlumnos.Columns["fecha_inscripcion"].DefaultCellStyle.Format = "dd/MM/yyyy";
+                dgvAlumnos.Columns["fecha_inscripcion"].FillWeight = 95;
             }
-
             if (dgvAlumnos.Columns["pago_inscripcion"] != null)
             {
                 dgvAlumnos.Columns["pago_inscripcion"].HeaderText = "Pago";
+                dgvAlumnos.Columns["pago_inscripcion"].FillWeight = 60;
             }
         }
 
@@ -742,7 +784,7 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
                     Nombre = txtNombre.Text.Trim(),
                     Apellido = txtApellido.Text.Trim(),
                     Edad = (int)nudEdad.Value,
-                    Categoria = cmbCategoria.Text.Trim(),
+                    Categoria = (CategoriaNatacion)Enum.Parse(typeof(CategoriaNatacion), cmbCategoria.Text.Trim()),
                     Telefono = txtTelefono.Text.Trim(),
                     Correo = txtCorreo.Text.Trim(),
                     FechaInscripcion = DateTime.Now,
@@ -911,18 +953,17 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
         {
             txtNombre.Clear();
             txtApellido.Clear();
-            txtTelefono.Clear();
-            txtCorreo.Clear();
+            nudEdad.Value = nudEdad.Minimum;
             cmbCategoria.SelectedIndex = -1;
             cmbCategoria.Text = string.Empty;
-            nudEdad.Value = nudEdad.Minimum;
+            txtTelefono.Clear();
+            txtCorreo.Clear();
             chkPago.Checked = false;
             txtEliminarNombre.Clear();
             if (_lblKpiSeleccion != null)
             {
                 _lblKpiSeleccion.Text = "Ninguno";
             }
-            txtNombre.Focus();
         }
     }
 }

@@ -8,7 +8,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-
 namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
 {
     public partial class frmMain : Form
@@ -25,6 +24,7 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
         private static readonly Color ColorOro = Color.FromArgb(224, 184, 108);
         private static readonly Color ColorAgua = Color.FromArgb(92, 194, 238);
         private static readonly Color ColorSalir = Color.FromArgb(192, 42, 52);
+        private static readonly Color ColorTarjetaNoticia = Color.FromArgb(15, 33, 58);
 
         private readonly Font _fuenteMenu = new Font("Century Gothic", 11f, FontStyle.Bold);
         private readonly Font _fuenteHeader = new Font("Century Gothic", 13f, FontStyle.Bold);
@@ -33,8 +33,41 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
         private readonly Font _fuenteBadge = new Font("Century Gothic", 9.5f, FontStyle.Bold);
 
         private Panel _pnlInicioBienvenida;
+        private Panel _pnlCuadroNoticias;
+        private Panel _barraSuperiorNoticia;
+        private Label _lblEncabezadoNoticia;
+        private Label _lblNoticiaTitulo;
+        private Label _lblNoticiaFecha;
+        private RichTextBox _rtbNoticiaDetalle;
+        private Button _btnNoticiaAnterior;
+        private Button _btnNoticiaSiguiente;
+        private int _indiceNoticia = 0;
+
         private Button _botonActivo;
         private const string TituloApp = "Aurora Club - Natacion";
+
+        private readonly (string Titulo, string Fecha, string Detalle)[] _noticiasClub =
+        {
+            (
+                "Apertura de Inscripciones - Copa Nacional",
+                "Publicado: 11/12/2026",
+                "Ya estan abiertas las inscripciones para la Copa Nacional de Natacion.\n\n" +
+                "* Categorias: Infantil, Juvenil y Mayor.\n" +
+                "* Requisitos: Mensualidad al dia y evaluacion de tiempos previa con el entrenador.\n" +
+                "* Cierre de registro: Viernes proximo en el modulo de Competencias."
+            ),
+            (
+                "Mantenimiento de Piscina Olimpica",
+                "Publicado: 10/12/2026",
+                "Este sabado de 12:00 PM a 2:00 PM se realizara tratamiento preventivo de agua en los carriles 3 y 4.\n\n" +
+                "Las practicas de ese bloque se reubicaran temporalmente en los carriles 1 y 2."
+            ),
+            (
+                "Entrega de Carnets y Uniformes",
+                "Publicado: 08/12/2026",
+                "Los alumnos inscritos este mes pueden retirar su gorra oficial y carnet de acceso en recepcion de lunes a viernes de 3:00 PM a 7:00 PM."
+            )
+        };
 
         public frmMain(Usuario usuario)
         {
@@ -47,6 +80,8 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
             ConfigurarControlesBase();
             CrearPantallaInicio();
             MostrarInicioPrincipal();
+
+            Resize += FrmMain_Resize;
             FormClosed += FrmMain_FormClosed;
         }
 
@@ -204,7 +239,11 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
             _pnlInicioBienvenida.Controls.Add(pnlNoticia2);
             _pnlInicioBienvenida.Controls.Add(pnlNoticia3);
 
+            CrearCuadroNoticias();
+            _pnlInicioBienvenida.Controls.Add(_pnlCuadroNoticias);
+
             Controls.Add(_pnlInicioBienvenida);
+            AjustarLayoutNoticias();
         }
 
         private Panel CrearTarjetaNoticia(int x, int y, string titulo, string contenido)
@@ -212,8 +251,8 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
             Panel tarjeta = new Panel
             {
                 Location = new Point(x, y),
-                Size = new Size(700, 80),
-                BackColor = Color.FromArgb(15, 33, 58)
+                Size = new Size(640, 80),
+                BackColor = ColorTarjetaNoticia
             };
 
             Panel barraLateral = new Panel
@@ -228,6 +267,7 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
                 Text = titulo,
                 Font = new Font("Century Gothic", 11f, FontStyle.Bold),
                 ForeColor = ColorOro,
+                BackColor = Color.Transparent,
                 Location = new Point(20, 10),
                 AutoSize = true
             };
@@ -235,10 +275,11 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
             Label lblContenido = new Label
             {
                 Text = contenido,
-                Font = new Font("Segoe UI", 9.5f),
+                Font = new Font("Century Gothic", 9.5f, FontStyle.Regular),
                 ForeColor = ColorTextoClaro,
-                Location = new Point(20, 35),
-                Size = new Size(660, 40)
+                BackColor = Color.Transparent,
+                Location = new Point(20, 36),
+                Size = new Size(605, 38)
             };
 
             tarjeta.Controls.Add(barraLateral);
@@ -246,6 +287,210 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
             tarjeta.Controls.Add(lblContenido);
 
             return tarjeta;
+        }
+
+        private void CrearCuadroNoticias()
+        {
+            _pnlCuadroNoticias = new Panel
+            {
+                Size = new Size(680, 440),
+                BackColor = ColorTarjetaNoticia,
+                Padding = new Padding(0)
+            };
+
+            _barraSuperiorNoticia = new Panel
+            {
+                Location = new Point(0, 0),
+                Size = new Size(680, 4),
+                BackColor = ColorOro
+            };
+
+            _lblEncabezadoNoticia = new Label
+            {
+                Text = "TABLERO DE NOTICIAS DESTACADAS",
+                Font = new Font("Century Gothic", 10f, FontStyle.Bold),
+                ForeColor = ColorAgua,
+                BackColor = Color.Transparent,
+                Location = new Point(22, 18),
+                AutoSize = true
+            };
+
+            _lblNoticiaTitulo = new Label
+            {
+                Font = new Font("Century Gothic", 13f, FontStyle.Bold),
+                ForeColor = ColorOro,
+                BackColor = Color.Transparent,
+                Location = new Point(22, 46),
+                Size = new Size(636, 44)
+            };
+
+            _lblNoticiaFecha = new Label
+            {
+                Font = new Font("Century Gothic", 9f, FontStyle.Italic),
+                ForeColor = Color.FromArgb(180, 198, 220),
+                BackColor = Color.Transparent,
+                Location = new Point(22, 92),
+                AutoSize = true
+            };
+
+            _rtbNoticiaDetalle = new RichTextBox
+            {
+                Location = new Point(22, 122),
+                Size = new Size(636, 240),
+                BackColor = ColorFondoMdi,
+                ForeColor = ColorTextoClaro,
+                Font = new Font("Century Gothic", 10f, FontStyle.Regular),
+                BorderStyle = BorderStyle.None,
+                ReadOnly = true
+            };
+
+            _btnNoticiaAnterior = new Button
+            {
+                Text = "Anterior",
+                Location = new Point(22, 385),
+                Size = new Size(135, 35),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = ColorFondoMdi,
+                ForeColor = ColorOro,
+                Font = new Font("Century Gothic", 9.5f, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            _btnNoticiaAnterior.FlatAppearance.BorderColor = ColorOro;
+            _btnNoticiaAnterior.FlatAppearance.BorderSize = 1;
+            _btnNoticiaAnterior.Click += (s, e) =>
+            {
+                _indiceNoticia = (_indiceNoticia - 1 + _noticiasClub.Length) % _noticiasClub.Length;
+                MostrarNoticiaActual();
+            };
+
+            _btnNoticiaSiguiente = new Button
+            {
+                Text = "Siguiente",
+                Location = new Point(523, 385),
+                Size = new Size(135, 35),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = ColorOro,
+                ForeColor = ColorTextoOscuro,
+                Font = new Font("Century Gothic", 9.5f, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            _btnNoticiaSiguiente.FlatAppearance.BorderSize = 0;
+            _btnNoticiaSiguiente.Click += (s, e) =>
+            {
+                _indiceNoticia = (_indiceNoticia + 1) % _noticiasClub.Length;
+                MostrarNoticiaActual();
+            };
+
+            _pnlCuadroNoticias.Controls.Add(_barraSuperiorNoticia);
+            _pnlCuadroNoticias.Controls.Add(_lblEncabezadoNoticia);
+            _pnlCuadroNoticias.Controls.Add(_lblNoticiaTitulo);
+            _pnlCuadroNoticias.Controls.Add(_lblNoticiaFecha);
+            _pnlCuadroNoticias.Controls.Add(_rtbNoticiaDetalle);
+            _pnlCuadroNoticias.Controls.Add(_btnNoticiaAnterior);
+            _pnlCuadroNoticias.Controls.Add(_btnNoticiaSiguiente);
+
+            MostrarNoticiaActual();
+        }
+
+        private void MostrarNoticiaActual()
+        {
+            if (_noticiasClub.Length == 0 || _lblNoticiaTitulo == null)
+            {
+                return;
+            }
+
+            var noticia = _noticiasClub[_indiceNoticia];
+            _lblNoticiaTitulo.Text = noticia.Titulo;
+            _lblNoticiaFecha.Text = noticia.Fecha;
+            _rtbNoticiaDetalle.Text = noticia.Detalle;
+        }
+
+        private void AjustarLayoutNoticias()
+        {
+            if (_pnlInicioBienvenida == null || _pnlCuadroNoticias == null)
+            {
+                return;
+            }
+
+            int anchoTotal = _pnlInicioBienvenida.ClientSize.Width;
+            int altoTotal = _pnlInicioBienvenida.ClientSize.Height;
+            if (anchoTotal <= 0 || altoTotal <= 0)
+            {
+                return;
+            }
+
+            int margenIzq = 70;
+            int margenDer = 32;
+            int separacionCentral = 28;
+            int posY = 250;
+
+            int anchoDisponible = Math.Max(600, anchoTotal - margenIzq - margenDer);
+            int anchoCuadro = Math.Max(460, (int)(anchoDisponible * 0.48));
+            int posXCuadro = anchoTotal - anchoCuadro - margenDer;
+            int altoCuadro = Math.Max(320, altoTotal - posY - 32);
+
+            int anchoTarjetas = Math.Max(420, posXCuadro - margenIzq - separacionCentral);
+
+            foreach (Control ctrl in _pnlInicioBienvenida.Controls)
+            {
+                if (ctrl != _pnlCuadroNoticias && ctrl is Panel pnlTarjeta && pnlTarjeta.Top >= 280)
+                {
+                    pnlTarjeta.Width = anchoTarjetas;
+                    foreach (Control inner in pnlTarjeta.Controls)
+                    {
+                        if (inner is Label lbl && lbl.Top >= 30)
+                        {
+                            lbl.Width = Math.Max(200, anchoTarjetas - 35);
+                        }
+                    }
+                }
+            }
+
+            _pnlCuadroNoticias.Size = new Size(anchoCuadro, altoCuadro);
+            _pnlCuadroNoticias.Location = new Point(posXCuadro, posY);
+
+            if (_barraSuperiorNoticia != null)
+            {
+                _barraSuperiorNoticia.Location = new Point(0, 0);
+                _barraSuperiorNoticia.Size = new Size(anchoCuadro, 4);
+            }
+
+            if (_lblEncabezadoNoticia != null)
+            {
+                _lblEncabezadoNoticia.Location = new Point(22, 18);
+            }
+
+            if (_lblNoticiaTitulo != null)
+            {
+                _lblNoticiaTitulo.Location = new Point(22, 46);
+                _lblNoticiaTitulo.Size = new Size(anchoCuadro - 44, 44);
+            }
+
+            if (_lblNoticiaFecha != null)
+            {
+                _lblNoticiaFecha.Location = new Point(22, 92);
+            }
+
+            if (_rtbNoticiaDetalle != null)
+            {
+                _rtbNoticiaDetalle.Location = new Point(22, 122);
+                _rtbNoticiaDetalle.Size = new Size(anchoCuadro - 44, Math.Max(140, altoCuadro - 180));
+            }
+
+            if (_btnNoticiaAnterior != null)
+            {
+                _btnNoticiaAnterior.Location = new Point(22, altoCuadro - 50);
+            }
+
+            if (_btnNoticiaSiguiente != null)
+            {
+                _btnNoticiaSiguiente.Location = new Point(anchoCuadro - 157, altoCuadro - 50);
+            }
+        }
+
+        private void FrmMain_Resize(object sender, EventArgs e)
+        {
+            AjustarLayoutNoticias();
         }
 
         private void MostrarInicioPrincipal()
@@ -272,6 +517,7 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
                 {
                     _pnlInicioBienvenida.Visible = true;
                     _pnlInicioBienvenida.BringToFront();
+                    AjustarLayoutNoticias();
                 }
             }
             catch (Exception ex)

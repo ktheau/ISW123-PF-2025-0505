@@ -33,19 +33,46 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
             CargarComboAlumnos();
         }
 
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            AjustarLayout();
+        }
+
+        private TimeSpan ParsearTiempo(object valor)
+        {
+            if (valor == null || valor == DBNull.Value)
+                return TimeSpan.MaxValue;
+
+            if (valor is TimeSpan ts)
+                return ts;
+
+            if (valor is DateTime dt)
+                return dt.TimeOfDay;
+
+            string texto = valor.ToString().Trim();
+            if (TimeSpan.TryParse(texto, out TimeSpan parsed))
+                return parsed;
+
+            if (DateTime.TryParse(texto, out DateTime parsedDt))
+                return parsedDt.TimeOfDay;
+
+            return TimeSpan.MaxValue;
+        }
+
         private void CrearComponentesExtra()
         {
             if (_lblFelicidades == null)
             {
                 _lblFelicidades = new Label
                 {
-                    Text = "¡Felicidades a nuestros nadadores por su esfuerzo y dedicación!",
-                    Font = new Font("Century Gothic", 12, FontStyle.Italic),
+                    Text = "Felicidades a nuestros nadadores por su esfuerzo y dedicacion!",
+                    Font = new Font("Century Gothic", 12f, FontStyle.Italic),
                     ForeColor = Color.FromArgb(92, 194, 238),
                     BackColor = Color.Transparent,
                     AutoSize = false,
-                    Size = new Size(700, 30),
-                    Location = new Point(360, 415)
+                    Size = new Size(760, 32),
+                    Location = new Point(450, 405)
                 };
                 this.Controls.Add(_lblFelicidades);
             }
@@ -54,9 +81,10 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
             {
                 _pnlPodio = new Panel
                 {
-                    Location = new Point(360, 455),
-                    Size = new Size(700, 120),
-                    BackColor = Color.FromArgb(15, 37, 66)
+                    Location = new Point(450, 445),
+                    Size = new Size(760, 175),
+                    BackColor = Color.FromArgb(15, 37, 66),
+                    Padding = new Padding(16)
                 };
                 this.Controls.Add(_pnlPodio);
             }
@@ -116,22 +144,25 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
                 btnGuardar.Size = new Size(inputWidth, 36);
             }
 
-            int rightX = inputX + inputWidth + 36;
-            int rightWidth = Math.Max(520, this.ClientSize.Width - rightX - 28);
+            int rightX = inputX + inputWidth + 32;
+            int rightWidth = Math.Max(560, this.ClientSize.Width - rightX - 24);
+            int altoPodio = 175;
+            int altoFelicidades = 30;
+            int gridHeight = Math.Max(260, this.ClientSize.Height - 28 - altoFelicidades - altoPodio - 36);
 
             dgvResultados.Location = new Point(rightX, 28);
-            dgvResultados.Size = new Size(rightWidth, 360);
+            dgvResultados.Size = new Size(rightWidth, gridHeight);
 
             if (_lblFelicidades != null)
             {
-                _lblFelicidades.Location = new Point(rightX, dgvResultados.Bottom + 14);
-                _lblFelicidades.Size = new Size(rightWidth, 30);
+                _lblFelicidades.Location = new Point(rightX, dgvResultados.Bottom + 10);
+                _lblFelicidades.Size = new Size(rightWidth, altoFelicidades);
             }
 
             if (_pnlPodio != null)
             {
-                _pnlPodio.Location = new Point(rightX, (_lblFelicidades?.Bottom ?? dgvResultados.Bottom + 44) + 8);
-                _pnlPodio.Size = new Size(rightWidth, 120);
+                _pnlPodio.Location = new Point(rightX, (_lblFelicidades?.Bottom ?? dgvResultados.Bottom + 40) + 6);
+                _pnlPodio.Size = new Size(rightWidth, altoPodio);
             }
         }
 
@@ -282,24 +313,22 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
             }
         }
 
-        //NUEVO: PODIO INTEGRADO EN EL FORMULARIO
         private void ActualizarPodio(DataTable dt)
         {
+            if (_pnlPodio == null) return;
             _pnlPodio.Controls.Clear();
 
             if (dt == null || dt.Rows.Count == 0)
             {
                 if (_lblFelicidades != null)
-                    _lblFelicidades.Text = "¡Felicidades a nuestros nadadores por su esfuerzo y dedicación!";
+                    _lblFelicidades.Text = "Felicidades a nuestros nadadores por su esfuerzo y dedicacion!";
                 return;
             }
 
             var mejores = dt.AsEnumerable()
                             .Where(row => row["tiempo"] != DBNull.Value)
-                            .OrderBy(row => row["tiempo"] is TimeSpan ts
-                                ? ts
-                                : TimeSpan.Parse(row["tiempo"].ToString()))
-                            .GroupBy(row => row["Alumno"]?.ToString()?.Trim())
+                            .OrderBy(row => ParsearTiempo(row["tiempo"]))
+                            .GroupBy(row => row["Alumno"]?.ToString()?.Trim() ?? "")
                             .Select(g => g.First())
                             .Take(3)
                             .ToList();
@@ -308,39 +337,53 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
             {
                 string ganador = mejores[0]["Alumno"].ToString();
                 string mejorTiempo = mejores[0]["tiempo"].ToString();
-                _lblFelicidades.Text = $"¡Felicidades a {ganador} por liderar el podio con {mejorTiempo}!";
+                _lblFelicidades.Text = $"Felicidades a {ganador} por liderar el podio con {mejorTiempo}!";
             }
+
+            Label lblEncabezadoPodio = new Label
+            {
+                Text = "PODIO OFICIAL - MEJORES TIEMPOS",
+                Font = new Font("Century Gothic", 10.5f, FontStyle.Bold),
+                ForeColor = Color.FromArgb(92, 194, 238),
+                BackColor = Color.Transparent,
+                Location = new Point(18, 12),
+                AutoSize = true
+            };
+            _pnlPodio.Controls.Add(lblEncabezadoPodio);
 
             string[] posiciones = { "1er Lugar", "2do Lugar", "3er Lugar" };
             Color[] colores =
             {
-        Color.FromArgb(201, 163, 94),
-        Color.FromArgb(192, 192, 192),
-        Color.FromArgb(205, 127, 50)
-    };
+                Color.FromArgb(201, 163, 94),
+                Color.FromArgb(192, 192, 192),
+                Color.FromArgb(205, 127, 50)
+            };
 
             for (int i = 0; i < mejores.Count; i++)
             {
                 var fila = mejores[i];
+                int y = 42 + (i * 40);
+                string competencia = dt.Columns.Contains("Competencia") ? fila["Competencia"]?.ToString() ?? "" : "";
+                string estilo = dt.Columns.Contains("estilo") ? fila["estilo"]?.ToString() ?? "" : "";
 
                 Label lblPuesto = new Label
                 {
                     Text = posiciones[i],
-                    Font = new Font("Century Gothic", 10, FontStyle.Bold),
+                    Font = new Font("Century Gothic", 11f, FontStyle.Bold),
                     ForeColor = colores[i],
                     BackColor = Color.Transparent,
-                    Location = new Point(20, 15 + (i * 35)),
-                    AutoSize = true
+                    Location = new Point(18, y),
+                    Size = new Size(115, 26)
                 };
 
                 Label lblInfo = new Label
                 {
-                    Text = $"{fila["Alumno"]} - {fila["tiempo"]}",
-                    Font = new Font("Century Gothic", 10, FontStyle.Regular),
+                    Text = $"{fila["Alumno"]}  -  {fila["tiempo"]}  ({estilo} | {competencia})",
+                    Font = new Font("Century Gothic", 10.5f, FontStyle.Regular),
                     ForeColor = Color.White,
                     BackColor = Color.Transparent,
-                    Location = new Point(130, 15 + (i * 35)),
-                    AutoSize = true
+                    Location = new Point(138, y),
+                    Size = new Size(Math.Max(300, _pnlPodio.Width - 155), 26)
                 };
 
                 _pnlPodio.Controls.Add(lblPuesto);
@@ -367,6 +410,61 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
             }
         }
 
+        private string ObtenerCorreoAlumno(int idAlumno)
+        {
+            if (cmbAlumno_c.DataSource is DataTable dtAlumnos && dtAlumnos.Columns.Contains("correo"))
+            {
+                DataRow[] filas = dtAlumnos.Select("id = " + idAlumno);
+                if (filas.Length > 0)
+                {
+                    return filas[0]["correo"]?.ToString()?.Trim() ?? string.Empty;
+                }
+            }
+            return string.Empty;
+        }
+
+        private bool VerificarYNotificarPodio(
+            string nombreAlumno,
+            string correoAlumno,
+            string competencia,
+            string estilo,
+            TimeSpan tiempo)
+        {
+            if (string.IsNullOrWhiteSpace(correoAlumno)) return false;
+
+            DataTable dt = dgvResultados.DataSource as DataTable;
+            if (dt == null || dt.Rows.Count == 0) return false;
+
+            var top3 = dt.AsEnumerable()
+                         .Where(row => row["tiempo"] != DBNull.Value)
+                         .OrderBy(row => ParsearTiempo(row["tiempo"]))
+                         .GroupBy(row => row["Alumno"]?.ToString()?.Trim() ?? "")
+                         .Select(g => g.First())
+                         .Take(3)
+                         .ToList();
+
+            string[] puestosTexto = { "1er Lugar (Oro)", "2do Lugar (Plata)", "3er Lugar (Bronce)" };
+
+            for (int i = 0; i < top3.Count; i++)
+            {
+                string alumnoEnPodio = top3[i]["Alumno"]?.ToString()?.Trim() ?? string.Empty;
+
+                if (alumnoEnPodio.Equals(nombreAlumno.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    return _negocio.EnviarFelicitacionPodio(
+                        nombreAlumno,
+                        correoAlumno,
+                        puestosTexto[i],
+                        competencia,
+                        estilo,
+                        tiempo
+                    );
+                }
+            }
+
+            return false;
+        }
+
         private void btnGuardar_Click(object sender, EventArgs e)
         {
             try
@@ -377,9 +475,15 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
                     return;
                 }
 
+                int idAlumno = (int)cmbAlumno_c.SelectedValue;
+                string nombreAlumno = cmbAlumno_c.Text;
+                string nombreCompetencia = txtNombreComp.Text.Trim();
+                string estilo = cmbEstilo.SelectedItem?.ToString() ?? "libre";
+                TimeSpan tiempoRegistrado = dtpTiempo.Value.TimeOfDay;
+
                 Competencia nuevaComp = new Competencia
                 {
-                    Nombre = txtNombreComp.Text.Trim(),
+                    Nombre = nombreCompetencia,
                     Fecha = dtpFechaComp.Value,
                     Lugar = txtLugar.Text.Trim(),
                     Categoria = cmbCategoriaComp.SelectedItem?.ToString() ?? "general"
@@ -387,26 +491,31 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
 
                 Resultado nuevoRes = new Resultado
                 {
-                    IdAlumno = (int)cmbAlumno_c.SelectedValue,
-                    Estilo = cmbEstilo.SelectedItem?.ToString() ?? "libre",
-                    Tiempo = dtpTiempo.Value.TimeOfDay,
+                    IdAlumno = idAlumno,
+                    Estilo = estilo,
+                    Tiempo = tiempoRegistrado,
                     Posicion = (int)nudPosicion.Value
                 };
 
-                string nombreAlumno = cmbAlumno_c.Text;
-                string correoAlumno = string.Empty;
-
-                DataTable dtAlumnos = (DataTable)cmbAlumno_c.DataSource;
-                DataRow[] filas = dtAlumnos.Select("id = " + cmbAlumno_c.SelectedValue);
-                if (filas.Length > 0 && dtAlumnos.Columns.Contains("correo"))
-                {
-                    correoAlumno = filas[0]["correo"].ToString();
-                }
+                string correoAlumno = ObtenerCorreoAlumno(idAlumno);
 
                 if (_negocio.RegistrarParticipacion(nuevaComp, nuevoRes, nombreAlumno, correoAlumno))
                 {
-                    MessageBox.Show("Participacion registrada y correo enviado.", "Aurora Club");
                     CargarGrid();
+
+                    bool entroAlPodio = VerificarYNotificarPodio(
+                        nombreAlumno,
+                        correoAlumno,
+                        nombreCompetencia,
+                        estilo,
+                        tiempoRegistrado
+                    );
+
+                    string mensaje = entroAlPodio
+                        ? $"Participacion registrada. {nombreAlumno} entro al podio y se envio su correo de felicitacion!"
+                        : "Participacion registrada correctamente.";
+
+                    MessageBox.Show(mensaje, "Aurora Club", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     LimpiarCampos();
                 }
             }

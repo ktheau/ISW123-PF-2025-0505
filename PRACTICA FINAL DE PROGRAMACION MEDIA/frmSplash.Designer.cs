@@ -29,24 +29,15 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(frmSplash));
-            pictureBox1 = new PictureBox();
             progressBar1 = new ProgressBar();
             lblCarga = new Label();
+            pictureBox1 = new PictureBox();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
             // 
-            // pictureBox1
-            // 
-            pictureBox1.Image = (Image)resources.GetObject("pictureBox1.Image");
-            pictureBox1.Location = new Point(12, 12);
-            pictureBox1.Name = "pictureBox1";
-            pictureBox1.Size = new Size(583, 499);
-            pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
-            pictureBox1.TabIndex = 0;
-            pictureBox1.TabStop = false;
-            // 
             // progressBar1
             // 
+            progressBar1.ForeColor = Color.FromArgb(201, 163, 94);
             progressBar1.Location = new Point(25, 559);
             progressBar1.Name = "progressBar1";
             progressBar1.Size = new Size(545, 29);
@@ -63,6 +54,16 @@
             lblCarga.Size = new Size(38, 25);
             lblCarga.TabIndex = 2;
             lblCarga.Text = "0%";
+            // 
+            // pictureBox1
+            // 
+            pictureBox1.Image = (Image)resources.GetObject("pictureBox1.Image");
+            pictureBox1.Location = new Point(-12, 0);
+            pictureBox1.Name = "pictureBox1";
+            pictureBox1.Size = new Size(624, 511);
+            pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
+            pictureBox1.TabIndex = 0;
+            pictureBox1.TabStop = false;
             // 
             // frmSplash
             // 
@@ -83,9 +84,8 @@
         }
 
         #endregion
-
-        private PictureBox pictureBox1;
         private ProgressBar progressBar1;
         private Label lblCarga;
+        private PictureBox pictureBox1;
     }
 }

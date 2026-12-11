@@ -1,5 +1,6 @@
 ﻿using ClubNatacion.Datos.Servicios;
 using ClubNatacion.Entidades.Modelos;
+using ClubNatacion.Entidades.Utilidades;
 using ClubNatacion.Negocios.Utilidades;
 using System;
 using System.Collections.Generic;
@@ -7,6 +8,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -183,5 +185,69 @@ namespace PRACTICA_FINAL_DE_PROGRAMACION_MEDIA
                 MessageBox.Show(ex.Message, "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
+
+        private void dgvMensualidades_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
+
+        private void btnReporte_Click(object sender, EventArgs e)
+        {
+
+            try
+            {
+                var atributo = (EntidadNatacionAttribute)Attribute.GetCustomAttribute(typeof(Mensualidad), typeof(EntidadNatacionAttribute));
+                string nombreModulo = atributo != null ? atributo.NombreModulo : "Mensualidades";
+
+                StringBuilder sb = new StringBuilder();
+                CultureInfo culturaDo = new CultureInfo("es-DO");
+                string fechaActual = DateTime.Now.ToString("dddd, dd 'de' MMMM 'de' yyyy", culturaDo);
+
+                sb.AppendLine($"REPORTE DE {nombreModulo.ToUpper()}");
+                sb.AppendLine();
+                sb.AppendLine($"Generado el: {fechaActual}");
+                sb.AppendLine();
+                sb.AppendLine(string.Format("{0,-22} | {1,-12} | {2,-12} | {3,-12}", "Alumno", "Mes", "Monto", "Estado"));
+                sb.AppendLine();
+
+                DataTable listaMensualidades = _negocio.ObtenerMensualidades();
+                decimal totalIngresos = 0;
+
+                foreach (DataRow row in listaMensualidades.Rows)
+                {
+                    string alumno = row["Alumno"].ToString();
+                    string mes = row["mes"].ToString();
+                    decimal monto = Convert.ToDecimal(row["monto"]);
+                    string estado = row["estado"].ToString();
+
+                    if (estado.ToLower() == "pagado")
+                    {
+                        totalIngresos += monto;
+                    }
+
+                    string montoFormateado = monto.ToString("C", culturaDo);
+
+                    sb.AppendLine(string.Format("{0,-22} | {1,-12} | {2,-12} | {3,-12}",
+                        alumno.Recortar(20), mes, montoFormateado, estado.ToTitleCaseCustom()));
+                }
+
+                sb.AppendLine();
+                sb.AppendLine($"TOTAL INGRESOS (PAGADOS): {totalIngresos.ToString("C", culturaDo)}");
+
+                rtbReportes.BackColor = Color.FromArgb(15, 37, 66);
+                rtbReportes.ForeColor = Color.White;
+                rtbReportes.BorderStyle = BorderStyle.None;
+                rtbReportes.Font = new Font("Consolas", 10);
+
+                rtbReportes.Text = sb.ToString();
+                rtbReportes.Visible = true;
+                rtbReportes.BringToFront();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error al generar reporte: " + ex.Message);
+            }
+        }
     }
 }
+
