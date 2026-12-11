@@ -1,6 +1,6 @@
-﻿using ClubNatacion.Datos;
-using ClubNatacion.Entidades;
-using ClubNatacion.Negocios;
+﻿using ClubNatacion.Datos.Servicios;
+using ClubNatacion.Entidades.Modelos;
+using ClubNatacion.Negocios.Utilidades;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;

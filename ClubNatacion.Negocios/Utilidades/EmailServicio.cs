@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-namespace ClubNatacion.Negocios
+namespace ClubNatacion.Negocios.Utilidades
 {
     public class EmailServicio
     {
@@ -15,9 +15,9 @@ namespace ClubNatacion.Negocios
 
             private readonly string _smtpServer = "smtp.gmail.com";
             private readonly int _smtpPort = 587;
-            private readonly string _emailEmisor = "tu_correo@gmail.com";
-            private readonly string _passwordEmisor = "abcd efgh ijkl mnop";
-            private readonly string _correoAdmin = "correo_admin@gmail.com";
+            private readonly string _emailEmisor = "lexbridge.notificaciones@gmail.com";
+            private readonly string _passwordEmisor = "aldk iudc mhwt hpke";
+            private readonly string _correoAdmin = "akim4082@gmail.com";
 
             private bool Enviar(string asunto, string cuerpoHtml, string correoDestino)
             {

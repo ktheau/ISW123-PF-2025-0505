@@ -1,6 +1,6 @@
 ﻿using System.Data.SqlClient;
 
-namespace ClubNatacion.Datos
+namespace ClubNatacion.Datos.Servicios
 {
     public class Conexion
     {

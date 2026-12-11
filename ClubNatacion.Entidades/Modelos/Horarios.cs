@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ClubNatacion.Entidades
+namespace ClubNatacion.Entidades.Modelos
 {
     public class Horario
     {

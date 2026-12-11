@@ -1,4 +1,4 @@
-﻿using ClubNatacion.Entidades;
+﻿using ClubNatacion.Entidades.Modelos;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ClubNatacion.Datos
+namespace ClubNatacion.Datos.Servicios
 {
     public class MensualidadDatos
     {

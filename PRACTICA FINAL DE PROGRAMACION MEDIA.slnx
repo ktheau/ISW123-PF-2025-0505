@@ -1,3 +1,6 @@
 <Solution>
+  <Project Path="ClubNatacion.Datos/ClubNatacion.Datos.csproj" />
+  <Project Path="ClubNatacion.Entidades/ClubNatacion.Entidades.csproj" />
+  <Project Path="ClubNatacion.Negocios/ClubNatacion.Negocios.csproj" />
   <Project Path="PRACTICA FINAL DE PROGRAMACION MEDIA/PRACTICA FINAL DE PROGRAMACION MEDIA.csproj" />
 </Solution>

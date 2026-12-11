@@ -1,5 +1,5 @@
-﻿using ClubNatacion.Datos;
-using ClubNatacion.Entidades;
+﻿using ClubNatacion.Datos.Servicios;
+using ClubNatacion.Entidades.Modelos;
 using System;
 using System.Collections.Generic;
 using System.Data;
